@@ -1,0 +1,20 @@
+{
+  "name": "reservas-de-salas",
+  "version": "1.0.0",
+  "description": "Sistema de Reservas de Salas utilizando padrões de projeto",
+  "main": "src/app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.js"
+  },
+  "keywords": [
+    "design-patterns",
+    "singleton",
+    "factory",
+    "observer",
+    "state",
+    "strategy"
+  ],
+  "author": "",
+  "license": "ISC"
+}
