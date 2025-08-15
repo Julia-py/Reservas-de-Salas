@@ -1,15 +1,15 @@
 import { Reserva } from '../model/entidades/Reserva.js';
-
 import { ReservaPrioridade } from '../model/strategy/ReservaPrioridade.js';
 import { ReservaStrategy } from '../model/strategy/ReservaStrategy.js';
-
+import { ReservaAprovacao } from '../model/strategy/ReservaAprovacao.js';
 import { FilaReserva } from '../model/singleton/FilaReserva.js';
 
+//falta instanciar o singleton nos metodos adicionar, cancelar e listar
 
 export class ReservaViewModel {
     constructor() {
-        this.reservas = [];
         this.observers = [];
+        
     }
 
     adicionarObserver(observer) {
@@ -17,50 +17,55 @@ export class ReservaViewModel {
     }
 
     notificarObservers() {
-        this.observers.forEach(obs => obs.update(this.reservas));
+        const fila = FilaReserva.getInstance();
+        const reservas = fila.getReservas();
+        this.observers.forEach(obs => obs.update(reservas));
     }
 
     criarReserva(usuario, sala, periodo, data) {
         const reserva = new Reserva(usuario, sala, periodo, data);
+        const fila = FilaReserva.getInstance();
+        this.notificarObservers();
+
 
         // Estratégia: professores têm prioridade
         let strategy;
-        if (usuario.tipo === 'professor') {
+        if (usuario.tipo.toLowerCase() === 'professor') {
             strategy = new ReservaPrioridade();
-            strategy.adicionarComPrioridade(FilaReservas, reserva);
         } else {
-            strategy = new ReservaStrategy();
-            strategy.adicionarNaFila(FilaReservas, reserva);
+            strategy = new ReservaAprovacao();
         }
 
-        this.reservas.push(reserva);
+        //chama apnas 'reservar' da strategy
+        strategy.reservar(reserva, fila);
         this.notificarObservers();
     }
 
+    // aqui
     aprovarReserva(index) {
-        const reserva = this.reservas[index];
-        if (reserva) {
-            reserva.aprovar();
+        const fila = FilaReserva.getInstance();
+        const reservas = fila.getReservas();
+        if (reservas[index]) {
+            reservas[index].aprovar();
             this.notificarObservers();
         }
     }
 
+    //aqui
     cancelarReserva(index) {
-        const reserva = this.reservas[index];
-        if (reserva) {
-            reserva.cancelar();
-            this.notificarObservers();
-        }
-    }
-
-    processarFila() {
-        FilaReserva.processarFila();
+        const fila = FilaReserva.getInstance();
+        fila.removerReserva(index)
         this.notificarObservers();
     }
+    
 
-    listarReservas() {
-        return this.reservas.map((r, i) => 
-            `${i + 1}. ${r.usuario.nome} - ${r.sala.getDescricao()} - ${r.status}`
-        );
+    listarReservas () {
+        const fila = FilaReserva.getInstance();
+        return fila.getReservas().map((r, i) => 
+            `${i + 1}. ${r.usuario.nome} - ${r.sala.getDescricao()} - ${r.estado.constructor.name.replace('Reserva',' ')}`
+        ); 
+            
     }
-}
+
+}   
+

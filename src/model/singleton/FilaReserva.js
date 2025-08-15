@@ -17,15 +17,18 @@ export class FilaReserva {
         console.log(`Reserva adicionada no início da fila: ${reserva.sala.getDescricao()} - ${reserva.usuario.nome}`);
     }
 
-    processarFila() {
-        console.log("Processando fila de reservas...");
-        while (this.reservas.length > 0) {
-            const r = this.reservas.shift();
-            r.aprovar(); 
-            console.log(`Reserva aprovada: ${r.sala.getDescricao()} - ${r.usuario.nome}`);
+    excluirReserva(index) {
+        if (index >= 0 && index < this.reservas.length) {
+            const removida = this.reservas.splice(index, 1)[0];
+            console.log(`Reserva removida: ${removida.sala.getDescricao()} - ${removida.usuario.nome}`);
+        } else {
+            console.log("Índice inválido para exclusão.");
         }
     }
 
+    getReservas() {
+        return this.reservas;
+    }
     
     static getInstance() {
         if (!FilaReserva.instance) {

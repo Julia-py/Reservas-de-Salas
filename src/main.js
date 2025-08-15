@@ -1,63 +1,75 @@
-// MainTerminal.js
 import readline from 'readline';
 import { ReservaViewModel } from './viewmodel/ReservaViewModel.js';
-import { Usuario } from './model/entidades/Usuario.js';
-import { Reserva } from './model/entidades/Reserva.js';
+import { ReservaView } from './view/ReservaView.js';
 import { SalaFactory } from './model/factory/SalaFactory.js';
-import { ReservaObserver } from './model/observer/ReservaObserver.js';
-import { ReservaPrioridade } from './model/strategy/ReservaPrioridade.js';
-import { ReservaAprovacao } from './model/strategy/ReservaAprovacao.js';
+import { Usuario } from './model/entidades/Usuario.js';
 
-//falta implementar o decorator
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
-});
-
+// Instâncias
 const viewModel = new ReservaViewModel();
 const salaFactory = new SalaFactory();
 
+// Terminal
+const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+
 function exibirMenu() {
-  console.log('\n===== Sistema de Reservas de Salas =====');
-  console.log('1. Criar Reserva');
-  console.log('2. Aprovar Reserva');
-  console.log('3. Sair');
-  rl.question('Escolha uma opção: ', (opcao) => {
-    switch (opcao) {
-      case '1': criarReserva(); break;
-      case '2': console.log("Função aprovar..."); exibirMenu(); break;
-      case '3': rl.close(); break;
-      default: console.log('Opção inválida!'); exibirMenu();
-    }
-  });
+    console.log('\n===== Sistema de Reservas de Salas =====');
+    console.log('1. Criar Reserva');
+    console.log('2. Aprovar Reserva');
+    console.log('3. Cancelar Reserva');
+    console.log('4. Listar Reservas');
+    console.log('5. Sair');
 
-
-// Função para criar uma nova reserva
-function criarReserva() {
-  rl.question('Nome do usuário: ', (nome) => {
-    rl.question('Tipo de usuário (aluno/professor): ', (tipo) => {
-      rl.question('Tipo de sala (auditorio/laboratorio/sala de aula): ', (tipoSala) => {
-        rl.question('Data (DD/MM): ', (data) => {
-          rl.question('Período (manhã/tarde/noite): ', (periodo) => {
-            try {
-              const usuario = new Usuario(nome, tipo.toLowerCase());
-              const sala = salaFactory.criarSala(tipoSala.toLowerCase());
-
-              // Cria a reserva pelo ViewModel (estratégia aplicada internamente)
-              viewModel.criarReserva(usuario, sala, periodo, data);
-
-              console.log(`Reserva criada com sucesso para ${nome} na ${sala.getDescricao()}`);
-            } catch (error) {
-              console.error(`Erro ao criar reserva: ${error.message}`);
-            }
-
-            exibirMenu();
-          });
-        });
-      });
+    rl.question('Escolha uma opção: ', opcao => {
+        switch (opcao) {
+            case '1': criarReservaTerminal(); break;
+            case '2': aprovarReservaTerminal(); break;
+            case '3': cancelarReservaTerminal(); break;
+            case '4': listarReservasTerminal(); break;
+            case '5': rl.close(); break;
+            default: console.log('Opção inválida'); exibirMenu();
+        }
     });
-  });
-}
 }
 
+// Funções do terminal
+function criarReservaTerminal() {
+    rl.question('Nome: ', nome => {
+        rl.question('Tipo (aluno/professor): ', tipo => {
+            rl.question('Tipo de sala (Laboratorio, Sala de Aula, Auditorio): ', salaTipo => {
+                rl.question('Período (Manhã, Tarde, Noite): ', periodo => {
+                    rl.question('Data (00/00/0000): ', data => {
+                        const usuario = new Usuario(nome, tipo);
+                        const sala = salaFactory.criarSala(salaTipo);
+                        viewModel.criarReserva(usuario, sala, periodo, data);
+                        exibirMenu();
+                    });
+                });
+            });
+        });
+    });
+}
+
+function aprovarReservaTerminal() {
+    rl.question('Index da reserva: ', i => {
+        viewModel.aprovarReserva(parseInt(i)-1);
+        exibirMenu();
+    });
+}
+
+function cancelarReservaTerminal() {
+    rl.question('Index da reserva: ', i => {
+        viewModel.cancelarReserva(parseInt(i)-1);
+        exibirMenu();
+    });
+}
+
+function listarReservasTerminal() {
+    console.log('======== Reservas ========')
+    console.log(viewModel.listarReservas().join('\n'));
+    exibirMenu();
+}
+
+
+// Iniciar terminal
+exibirMenu();
 

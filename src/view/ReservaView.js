@@ -11,42 +11,41 @@ export class ReservaView {
         this.dataInput = document.getElementById('data');
         this.reservasContainer = document.getElementById('reservas-container');
 
-        // Ligar eventos
+        // Eventos do formulário
         this.form.addEventListener('submit', (e) => {
             e.preventDefault();
             this.criarReserva();
         });
 
-        // Atualizar lista inicial
-        this.viewModel.subscribe(() => this.renderReservas());
+        // Observador para atualizar a interface
+        this.viewModel.adicionarObserver(this);
     }
 
     criarReserva() {
-        const dados = {
-            nome: this.nomeInput.value,
-            tipoUsuario: this.tipoInput.value,
-            tipoSala: this.salaInput.value,
-            periodo: this.periodoInput.value,
-            data: this.dataInput.value,
-            estrategia: this.estrategiaInput.value
-        };
+        const nome = this.nomeInput.value;
+        const tipoUsuario = this.tipoInput.value;
+        const tipoSala = this.salaInput.value;
+        const periodo = this.periodoInput.value;
+        const data = this.dataInput.value;
 
         try {
-            this.viewModel.criarReserva(dados);
+            this.viewModel.criarReserva({ nome, tipo: tipoUsuario }, { getDescricao: () => tipoSala }, periodo, data);
             this.form.reset();
         } catch (error) {
             alert(`Erro: ${error.message}`);
         }
     }
 
-    renderReservas() {
-        this.reservasContainer.innerHTML = ''; // limpa lista
+    update(reservas) {
+        this.renderReservas(reservas);
+    }
 
-        const reservas = this.viewModel.getReservas();
+    renderReservas(reservas) {
+        this.reservasContainer.innerHTML = '';
+
         reservas.forEach(r => {
             const card = document.createElement('div');
             card.classList.add('reserva-card');
-
             card.innerHTML = `
                 <strong>Usuário:</strong> ${r.usuario.nome} (${r.usuario.tipo})<br>
                 <strong>Sala:</strong> ${r.sala.getDescricao()}<br>
@@ -54,7 +53,6 @@ export class ReservaView {
                 <strong>Data:</strong> ${r.data}<br>
                 <strong>Status:</strong> ${r.estado.constructor.name.replace('Reserva','')}
             `;
-
             this.reservasContainer.appendChild(card);
         });
     }

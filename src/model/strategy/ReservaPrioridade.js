@@ -1,7 +1,8 @@
 import { FilaReserva } from '../singleton/FilaReserva.js';
+import { ReservaStrategy } from './ReservaStrategy.js';
 
 
-export class ReservaPrioridade {
+export class ReservaPrioridade extends ReservaStrategy {
     reservar(reserva) {
         // Professores têm prioridade → adiciona no início da fila
         if (reserva.usuario.tipo.toLowerCase() === 'professor') {
