@@ -1,1 +1,76 @@
-/*Interface*/
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservas - Sistemas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+  <!-- Formas de fundo -->
+  <div class="background-shape circle-big"></div>
+  <div class="background-shape circle-small"></div>
+  <div class="background-shape diagonal-line"></div>
+
+  <div class="container">
+  <!-- Caixa do formulário -->
+    <div class="box">
+      <h2>Reserve sua Sala</h2>
+      <p>Preencha os dados para criar a reserva.</p>
+      <form id="reserva-form">
+        <input type="text" id="usuario-nome" placeholder="Nome do Usuário" required>
+        <select id="usuario-tipo" required>
+          <option value="">Tipo de Usuário</option>
+          <option value="aluno">Aluno</option>
+          <option value="professor">Professor</option>
+        </select>
+        <select id="tipo-sala" required>
+          <option value="">Selecione a Sala</option>
+          <option value="auditorio">Auditório</option>
+          <option value="laboratorio">Laboratório</option>
+          <option value="sala de aula">Sala de Aula</option>
+        </select>
+        <select id="periodo" required>
+          <option value="">Período</option>
+          <option value="manhã">Manhã</option>
+          <option value="tarde">Tarde</option>
+          <option value="noite">Noite</option>
+        </select>
+        <input type="date" id="data" required>
+        <button type="submit">Reservar</button>
+      </form>
+
+      <!-- Pré-visualização da reserva -->
+      <div id="preview-card" class="reserva-card">
+        <em>Pré-visualização</em><br>
+        <strong>Usuário:</strong> —<br>
+        <strong>Sala:</strong> —
+      </div>
+    </div>
+
+    <!-- Caixa das reservas -->
+    <div class="box">
+      <h2>Reservas</h2>
+      <div id="reservas-container">
+        <p>Nenhuma reserva ainda.</p>
+      </div>
+    </div>
+
+    <!-- Caixa do administrador -->
+    <div class="box admin-only">
+      <h2>Painel do Administrador</h2>
+      <div class="admin-btn">
+        <button id="btn-admin">Administrador</button>
+      </div>
+      <div id="admin-reservas-container" class="admin-list">
+        <p>Nenhuma reserva pendente.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <script type="module" src="./App.js"></script>
+</body>
+</html>

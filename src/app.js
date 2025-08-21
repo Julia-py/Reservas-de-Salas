@@ -1,10 +1,14 @@
 import { ReservaViewModel } from './viewmodel/ReservaViewModel.js';
 import { ReservaView } from './view/ReservaView.js';
-import { Usuario } from './model/entidades/Usuario.js';
-import { SalaFactory } from './model/factory/SalaFactory.js';
 
-const viewModel = new ReservaViewModel();
-const salaFactory = new SalaFactory();
+document.addEventListener('DOMContentLoaded', () => {
+  const reservaVM = new ReservaViewModel();
+  const reservaView = new ReservaView(reservaVM);
 
-// Conectar View ao ViewModel
-new ReservaView(viewModel, salaFactory, Usuario);
+  // Apenas para testar se o container do admin está acessível
+  const adminContainer = document.getElementById("admin-reservas-container");
+  adminContainer.innerHTML = "<p>Carregou certinho!</p>";
+
+  // Inicializa a interface mostrando reservas atuais (se houver)
+  reservaView.update(reservaVM.getFilaReservas());
+});

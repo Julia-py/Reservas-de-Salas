@@ -1,3 +1,9 @@
+/* - Usei o Padrão Singleton "FilaReserva" para manter uma unica instancia acessivel
+ pelo método estatico getInstance().
+- Assim, usei para garantir que a fila de reservas seja unica para ser usada
+onde fosse preciso, pois evita incosistencias ao manipular.  */
+
+
 export class FilaReserva {
     constructor() {
         if (FilaReserva.instance) {
@@ -17,7 +23,7 @@ export class FilaReserva {
         console.log(`Reserva adicionada no início da fila: ${reserva.sala.getDescricao()} - ${reserva.usuario.nome}`);
     }
 
-    excluirReserva(index) {
+    removerReserva(index) {
         if (index >= 0 && index < this.reservas.length) {
             const removida = this.reservas.splice(index, 1)[0];
             console.log(`Reserva removida: ${removida.sala.getDescricao()} - ${removida.usuario.nome}`);

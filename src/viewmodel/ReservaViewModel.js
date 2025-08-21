@@ -3,8 +3,8 @@ import { ReservaPrioridade } from '../model/strategy/ReservaPrioridade.js';
 import { ReservaStrategy } from '../model/strategy/ReservaStrategy.js';
 import { ReservaAprovacao } from '../model/strategy/ReservaAprovacao.js';
 import { FilaReserva } from '../model/singleton/FilaReserva.js';
+import { ReservaView } from '../view/ReservaView.js';
 
-//falta instanciar o singleton nos metodos adicionar, cancelar e listar
 
 export class ReservaViewModel {
     constructor() {
@@ -25,7 +25,7 @@ export class ReservaViewModel {
     criarReserva(usuario, sala, periodo, data) {
         const reserva = new Reserva(usuario, sala, periodo, data);
         const fila = FilaReserva.getInstance();
-        this.notificarObservers();
+        
 
 
         // Estratégia: professores têm prioridade
@@ -41,7 +41,7 @@ export class ReservaViewModel {
         this.notificarObservers();
     }
 
-    // aqui
+   
     aprovarReserva(index) {
         const fila = FilaReserva.getInstance();
         const reservas = fila.getReservas();
@@ -51,11 +51,14 @@ export class ReservaViewModel {
         }
     }
 
-    //aqui
+    
     cancelarReserva(index) {
         const fila = FilaReserva.getInstance();
-        fila.removerReserva(index)
-        this.notificarObservers();
+        const reservas = fila.getReservas();
+        if (reservas[index]) {
+            reservas[index].reprovar();
+            this.notificarObservers();
+        }
     }
     
 
@@ -65,6 +68,10 @@ export class ReservaViewModel {
             `${i + 1}. ${r.usuario.nome} - ${r.sala.getDescricao()} - ${r.estado.constructor.name.replace('Reserva',' ')}`
         ); 
             
+    }
+
+    getFilaReservas() {
+        return FilaReserva.getInstance().getReservas();
     }
 
 }   

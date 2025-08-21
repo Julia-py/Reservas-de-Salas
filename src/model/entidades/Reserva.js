@@ -1,7 +1,7 @@
 import {ReservaPendente} from '../state/ReservaPendente.js';
 /* - Aqui fiz para ser as reservas, quem vai fazer, o horario, o dia,
-o periodo, status, data.
-- falta implementar o padrão Observer e Strategy. */
+o periodo, status, data.*/
+
 
 export class Reserva {
     constructor(usuario, sala, periodo,data) {
@@ -20,11 +20,11 @@ export class Reserva {
     }
 
     aprovar() {
-        this.estado.aprovar();
+        this.estado.aprovar(this);
     }
 
-    cancelar() {
-        this.estado.cancelar();
+    reprovar() {
+        this.estado.cancelar(this);
     }
 
     adicionarObserver(observer) {
